@@ -1,10 +1,12 @@
-# MicroBooNE Laboratory Notebook — Weeks 1–8
+# MicroBooNE Laboratory Notebook — Weeks 1–9
 
 **Experiment:** Study of Muon Neutrino Oscillations Using MicroBooNE Data  
 **Course:** Third-Year Physics Laboratory, University of Manchester  
 **Student's working repository:** [BouillieAnonymous/MicroBooNE_lab](https://github.com/BouillieAnonymous/MicroBooNE_lab)  
-**Record compiled:** 17 November 2026 (Week 8)  
-**Coverage:** Weeks 1–8 (Week 6 was Reading Week, with no laboratory session; Week 8 is in progress)  
+**Record compiled:** 17 November 2026 (Week 8). **Last updated:** 24 November 2026 (Week 9).
+
+**Coverage:** Weeks 1–8 and the start of Week 9. Week 6 was Reading Week, with no laboratory session.
+
 **Format:** Retrospectively reconstructed laboratory notebook, based on handwritten notes, dated Git history, prior project conversations and the laboratory manual. **Revised on 17 November 2026** to correct the Week 5/6 chronology; **expanded on 17 November 2026** to include the full Exercise 1 handwritten derivation and three proposed future extensions.
 
 > **Record-keeping convention.** A dated Git commit demonstrates that work was *saved to the repository* by that date; it does not establish exactly when the experiment was performed. Where available, the student's contemporaneous descriptions in prior project conversations are used to establish *what was done*, especially when no code was committed. Handwritten observations/calculations, the student's reported progress, Git implementation evidence and the laboratory manual's instructions are differentiated. A completed exercise or implementation is not necessarily a numerically validated physics result. The main analysis notebook has not been independently re-executed for this record.
@@ -34,7 +36,8 @@ Week boundaries follow the student's notes (Week 3 dated 13 October, Week 7 labe
 | **5** | **26 Oct–1 Nov** | **27 Oct code commit; 27–28 Oct project conversations; student explicitly confirms lab attendance** | **Exercises 11–12 completed as reported by student; closure/real-data χ² scans, contour plots and exploration of minima** |
 | **6** | **2–8 Nov** | **Student explicitly confirms no laboratory session (Reading Week)** | **No experiment conducted; no results assigned to this week** |
 | 7 | 9–15 Nov | 10 Nov discussion of Exercise 14; 11 Nov commit; handwritten **Week 7** Exercise 13/14 pages | 3+1 model derivations and appearance/disappearance parameter conversion; comparison discussed, final plot not independently verified |
-| 8 | 16–22 Nov | Student identifies present week as Week 8; compilation 17 Nov | In progress; no newly verified Week 8 experimental results |
+| 8 | 16–22 Nov | Student attributes the saved XGBoost work to Week 8 | Four-background Random Forest and XGBoost benchmark, focal-loss comparison and runtime investigation |
+| 9 | 23–29 Nov | Student confirms on 24 Nov that Week 9 has started | Week 8 analysis saved as the starting point for new work |
 
 ---
 
@@ -509,10 +512,9 @@ The provided 2021 MicroBooNE CNN/MPID paper describes a separate particle-identi
 
 **Git evidence:** [Complete week 7 MicroBooNE oscillation analysis — `9100966`](https://github.com/BouillieAnonymous/MicroBooNE_lab/commit/9100966ca0936684017d3ae31cae8215a11d9f52).
 
-## Week 8 — Current status and verification plan
+## Week 8 — Four-background classification with XGBoost
 
-**Week begins:** 16 November 2026. **Notebook compilation date:** Tuesday, 17 November 2026.  
-**Evidence available:** The student confirms this is Week 8. The latest relevant Git commit identified is dated **11 November 2026**; no additional Week 8 experimental result was supplied.
+**Week of 16–22 November 2026.** The student confirmed the week attribution on 24 November. The results below come from the saved Extension A1 and A2 cells in [`MainAnalysis_template.ipynb`](../MainAnalysis_template.ipynb).
 
 ### Status at the beginning of this week
 
@@ -528,15 +530,41 @@ The provided 2021 MicroBooNE CNN/MPID paper describes a separate particle-identi
 - [ ] Verify any conversion from $A_{\mu\mu}$ to $A_{\mu e}$ before comparison with MiniBooNE/LSND.
 - [ ] Document event-level versus row-level counting and investigate potential train/test event leakage.
 - [ ] Export final figures, code version, parameter settings and numerical results for the final report.
-- [ ] **Proposed Week 8 extensions (not yet implemented):** compare improved classifiers; trace detector-to-reconstruction physics; investigate the fixed 15% systematic-uncertainty assumption (see §3).
+- [ ] Extend the classifier study to a signal-selection comparison and pursue the detector/reconstruction and systematic-uncertainty studies in §3.
 
-**Important:** The unchecked items are a *verification plan*, not a claim that the tasks are incomplete in the actual latest local notebook. They are items not demonstrably completed by the sources available to this reconstruction.
+### Extension A1 — Random Forest and XGBoost benchmark
+
+Used **319,216 uncut MC + EXT rows** from background categories 4 (Mis-ID), 5 (out of fiducial volume), 7 (EXT) and 31 (neutrino NC). Both models used the same 16 reconstructed features and the natural class mix. Physics weights were audited and all were finite. Training and evaluation gave each row equal weight.
+
+The split used **228,010 training**, **45,603 validation** and **45,603 test** rows. It grouped rows by the fingerprint of their model inputs. **12,249 rows** shared their inputs with at least one other row, and the split check found zero shared fingerprints across partitions. The flattened input lacks a reliable run/subrun/event key, so physical event overlap remains unverified.
+
+### Extension A2 — Focal loss versus cross-entropy
+
+Reused the features and partitions from A1. Both XGBoost models use histogram trees, a maximum depth of 8, a learning rate of 0.05 and early stopping after 30 rounds without validation log-loss improvement. The focal model uses equal class weights and $\gamma=2$, with an exact gradient and a positive diagonal Hessian approximation. The cross-entropy baseline is configured for CUDA and the focal model inherits that setting.
+
+| Model | Test accuracy | Balanced accuracy | Macro F1 | Best boosting round |
+| --- | ---: | ---: | ---: | ---: |
+| Random Forest | 64.85% | 54.81% | 51.53% | — |
+| XGBoost, cross-entropy | 72.35% | 65.05% | 64.78% | 1,582 |
+| XGBoost, focal loss | 72.36% | 65.48% | 66.08% | 2,943 |
+
+The first CPU-only XGBoost run reached 69.58% accuracy, 60.94% balanced accuracy and 59.15% macro F1 at round 500. The table uses the later cross-entropy baseline recorded alongside focal loss. In that comparison, focal loss gained **1.31 percentage points in macro F1** according to the saved output. Mis-ID recall rose from **19.00% to 25.64%**, while its precision fell from **47.05% to 46.24%**. EXT recall fell from **85.38% to 83.86%** and NC recall from **74.24% to 70.92%**. These are single-split background-classification results. The benchmark excludes category 21 signal, so signal efficiency, purity and effects on the oscillation fit remain open.
+
+### Runtime investigation
+
+- Prediction through the best round uses four trees per round, giving 6,328 trees for cross-entropy and 11,772 for focal loss. The focal model traverses about 1.86 times as many trees per row. The full comparison cell has no separate timings for prediction, metrics and plotting.
+- A local XGBoost 3.4.1 smoke test reproduced the `DMatrix` prediction fallback with a CUDA model and a CPU pandas DataFrame. The saved focal training output also warns that `devicae` is ignored. The valid `device="cuda"` setting is inherited from the baseline.
+- The Python focal objective runs during training. A standalone test of the callback on a synthetic margin array of shape $228{,}010 \times 4$ took about 87 ms per call at the median. A real-data training and inference timing breakdown remains open.
+
+## Week 9 — Start of new work
+
+**24 November 2026.** Saved the Week 8 notebook, results and XGBoost dependency as the starting point for the next work. The Week 9 experiment and its results are pending.
 
 ---
 
-## 3. Proposed extensions for Week 8 and beyond — research plans, not completed work
+## 3. Research extensions and remaining work
 
-**Status as of 17 November 2026:** The following three directions were identified in the student's Week 8 planning discussion. They are **proposals** for extending the standard lab exercises, not claims of models trained, detector studies performed or uncertainties measured. These directions are related, but address distinct scientific questions.
+The student identified three directions during Week 8 planning on 17 November 2026. Week 8 produced the exploratory tabular benchmark for Extension A. Event-level validation and the signal-selection study remain open, along with Extensions B and C.
 
 ### Extension A — Improved machine-learning models for event classification and selection
 
@@ -554,7 +582,7 @@ The provided 2021 MicroBooNE CNN/MPID paper describes a separate particle-identi
 
 **Possible longer-term option — image CNN:** The supplied 2021 MicroBooNE MPID paper uses **512 × 512 LArTPC images** and predicts the presence of five particle species. Reproducing or adapting this approach would require a suitable image dataset, particle-level target definitions and substantially more effort. Its multi-label particle-content task is **not equivalent** to the current event-category classification task; therefore a CNN is not necessarily the most practical first improvement.
 
-**Suggested deliverables:** A reproducible baseline/boosted-tree comparison, an event-level validation protocol, confusion matrices and class-specific metrics, plus purity–efficiency curves and the corresponding event-selection definition. **Not yet performed.**
+**Week 8 outputs:** A Random Forest/boosted-tree comparison, confusion matrices and class-specific metrics on a grouped row-level split. **Remaining deliverables:** An event-level validation protocol, a signal-selection definition and purity–efficiency curves.
 
 ### Extension B — MicroBooNE detector physics, readout and event reconstruction
 
@@ -631,14 +659,15 @@ where $\boldsymbol d$ is the observed binned spectrum, $\boldsymbol\mu(\boldsymb
 | --- | --- |
 | Main notebook | [`MainAnalysis_template.ipynb`](https://github.com/BouillieAnonymous/MicroBooNE_lab/blob/main/MainAnalysis_template.ipynb) |
 | Additional chronological evidence | Student's prior MicroBooNE project conversations on **9 Oct, 27–28 Oct and 10 Nov 2026**; present-day clarification confirms Week 5 attendance and no Week 6 session |
-| Repository branch | `main`, as retrieved on 17 November 2026 |
-| Latest observed analysis commit | [`9100966` (11 Nov 2026)](https://github.com/BouillieAnonymous/MicroBooNE_lab/commit/9100966ca0936684017d3ae31cae8215a11d9f52) |
-| Sample classes | Signal category 21 vs. backgrounds 4, 5, 7, 10, 31; consistent with manual labels |
+| Repository branch | `main` |
+| Week 7 analysis commit | [`9100966` (11 Nov 2026)](https://github.com/BouillieAnonymous/MicroBooNE_lab/commit/9100966ca0936684017d3ae31cae8215a11d9f52) |
+| Sample classes | Oscillation analysis uses signal category 21 and backgrounds 4, 5, 7, 10, 31. The Week 8 benchmark uses background categories 4, 5, 7 and 31. |
 | Main observations used | 18 supplied photographs, `IMG_4354.jpeg` through `IMG_4371.jpeg` |
 | Saved quantitative snapshot | [`docs/week-04.md`](https://github.com/BouillieAnonymous/MicroBooNE_lab/blob/main/docs/week-04.md), dated 25 Oct 2026 |
 | Input data | MicroBooNE real data; MC+EXT, event-display data and closure sample described in repository README; large data files not included in this notebook package |
 | External reference | *A Convolutional Neural Network for Multiple Particle Identification in the MicroBooNE Liquid Argon Time Projection Chamber* (MicroBooNE Collaboration, 2021) |
-| Re-execution for this record | **Not performed**. Reported Week 4 numerical results are from saved outputs; later commits were examined through version metadata. |
+| Week 8 environment | `xgboost==3.4.1` added to [`requirements.txt`](../requirements.txt). |
+| Numerical evidence | Week 4 and Week 8 numerical results are from saved notebook outputs. Independent full-notebook re-execution remains open. |
 
 ### Selected 2026 Git log (chronological)
 
@@ -659,8 +688,6 @@ where $\boldsymbol d$ is the observed binned spectrum, $\boldsymbol\mu(\boldsymb
 
 1. **Handwritten notebook:** 18 supplied photographs, covering oscillation theory, LArTPC detector and interactions, Exercises 1–14, Week 3 (13 October 2026) and Week 7 annotations. Undated introductory pages are treated as a Weeks 1–2 block and undated selection/fitting notes as a Weeks 4–5 block; no Week 6 work is inferred from page order.
 2. **Laboratory instructions:** `MicroBooNE_Y3_Labbook.pdf`, especially §§4–5 (theory and detector), §§7–10 (events, variables and ML), §§11–14 (selection and oscillation analysis) and §15 (3+1 sterile-neutrino model).
-3. **Contemporaneous project conversations:** 9 October (RF implementation stage); 27–28 October (Exercises 11–12, χ² scans, disconnected confidence regions, investigation of local minima with friends); 10 November (Exercise 14 disappearance-to-appearance conversion). Current 17 November clarification establishes Week 5 attendance, Week 6 Reading Week and Week 8 status. These establish reported research activities but do not replace saved numerical outputs.
+3. **Contemporaneous project conversations:** 9 October (RF implementation stage), 27–28 October (Exercises 11–12, χ² scans, disconnected confidence regions and local minima) and 10 November (Exercise 14 disappearance-to-appearance conversion). The 17 November clarification establishes Week 5 attendance and Week 6 Reading Week. The 24 November clarification attributes the XGBoost benchmark to Week 8 and marks the start of Week 9.
 4. **User's GitHub repository:** [MicroBooNE_lab](https://github.com/BouillieAnonymous/MicroBooNE_lab), including dated 2026 commit messages, filenames and the saved Week 4 progress note.
 5. **Supporting literature:** `MicroBooNE_CNN_particle_identification_2021.pdf` (MicroBooNE Collaboration), for context on ML-based particle identification. This is **reference material**, not evidence of an implemented MPID reproduction.
-
-**End-of-record status (17 November 2026):** The combined handwritten, Git and contemporaneous conversation evidence supports **completion of Exercises 11–12 in the Week 5 laboratory session**, **no experiment in Week 6**, and progression into Exercises 13–14 in Week 7. The principal outstanding *documentation* task is to attach reproducible outputs and independently check quantitative closure/real-data-fit values before asserting numerical constraints or exclusions. Week 8 remains in progress. Three prospective research extensions are documented in §3; none is marked as completed.
