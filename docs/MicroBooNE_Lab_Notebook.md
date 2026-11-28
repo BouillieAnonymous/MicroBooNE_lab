@@ -3,9 +3,9 @@
 **Experiment:** Study of Muon Neutrino Oscillations Using MicroBooNE Data  
 **Course:** Third-Year Physics Laboratory, University of Manchester  
 **Student's working repository:** [BouillieAnonymous/MicroBooNE_lab](https://github.com/BouillieAnonymous/MicroBooNE_lab)  
-**Record compiled:** 17 November 2026 (Week 8). **Last updated:** 24 November 2026 (Week 9).
+**Record compiled:** 17 November 2026 (Week 8). **Last updated:** 28 November 2026 (Week 9).
 
-**Coverage:** Weeks 1–8 and the start of Week 9. Week 6 was Reading Week, with no laboratory session.
+**Coverage:** Weeks 1–9. Week 6 was Reading Week, with no laboratory session.
 
 **Format:** Retrospectively reconstructed laboratory notebook, based on handwritten notes, dated Git history, prior project conversations and the laboratory manual. **Revised on 17 November 2026** to correct the Week 5/6 chronology; **expanded on 17 November 2026** to include the full Exercise 1 handwritten derivation and three proposed future extensions.
 
@@ -37,7 +37,7 @@ Week boundaries follow the student's notes (Week 3 dated 13 October, Week 7 labe
 | **6** | **2–8 Nov** | **Student explicitly confirms no laboratory session (Reading Week)** | **No experiment conducted; no results assigned to this week** |
 | 7 | 9–15 Nov | 10 Nov discussion of Exercise 14; 11 Nov commit; handwritten **Week 7** Exercise 13/14 pages | 3+1 model derivations and appearance/disappearance parameter conversion; comparison discussed, final plot not independently verified |
 | 8 | 16–22 Nov | Student attributes the saved XGBoost work to Week 8 | Four-background Random Forest and XGBoost benchmark, focal-loss comparison and runtime investigation |
-| 9 | 23–29 Nov | Student confirms on 24 Nov that Week 9 has started | Week 8 analysis saved as the starting point for new work |
+| 9 | 23–29 Nov | Student confirms on 24 Nov that Week 9 has started | XGBoost timing and focal-loss optimisation; six-category signal selection, energy dependence and closure checks |
 
 ---
 
@@ -556,15 +556,63 @@ The first CPU-only XGBoost run reached 69.58% accuracy, 60.94% balanced accuracy
 - A local XGBoost 3.4.1 smoke test reproduced the `DMatrix` prediction fallback with a CUDA model and a CPU pandas DataFrame. The saved focal training output also warns that `devicae` is ignored. The valid `device="cuda"` setting is inherited from the baseline.
 - The Python focal objective runs during training. A standalone test of the callback on a synthetic margin array of shape $228{,}010 \times 4$ took about 87 ms per call at the median. A real-data training and inference timing breakdown remains open.
 
-## Week 9 — Start of new work
+## Week 9 — XGBoost optimisation and muon-neutrino signal selection
 
-**24 November 2026.** Saved the Week 8 notebook, results and XGBoost dependency as the starting point for the next work. The Week 9 experiment and its results are pending.
+**24 November 2026.** Saved the Week 8 notebook, results and XGBoost dependency in commit `66d960f`.
+
+### XGBoost runtime on the original data split
+
+Timed XGBoost 3.4.1 on the RTX 5060 Laptop GPU. Both models trained on `cuda:0`, using the same 228,010 training rows and 45,603 validation rows as Week 8.
+
+| Week 8 implementation | Fit time | Best boosting round | Median prediction time, 45,603 test rows |
+| --- | ---: | ---: | ---: |
+| Cross-entropy | 43.79 s | 1,582 | 92.0 ms |
+| Focal loss | 270.82 s | 2,943 | 161.4 ms |
+
+Prediction timings include the pandas input and label output of `model.predict()`; they exclude the metrics and plots. With a reused `DMatrix`, the first prediction still took about 85 ms for cross-entropy and 156 ms for focal loss. Later calls on the same matrix benefited from XGBoost's prediction cache. The largest measured cost was focal training.
+
+Optimised the CPU focal callback in the [analysis notebook](../MainAnalysis_template.ipynb). It now stores each class column contiguously for the softmax reductions and writes the true-class gradient directly, avoiding a copy of the probability matrix. The focal model still inherits the CUDA tree-training settings from the baseline. The synthetic 228,010-row, four-class check gave identical gradients and Hessians and reduced median callback time from 60.7 to 40.2 ms.
+
+A second full focal training run on `cuda:0` took **198.56 s**, down from **270.82 s** (27% less wall time in these two runs). Validation again selected round **2,943**. On the same test split, accuracy was **72.36%**, balanced accuracy **65.48%** and macro F1 **66.08%**, matching the saved Week 8 values at the reported precision. On the trained model's margins for all 228,010 training rows, both callbacks produced identical gradients and Hessians. The median callback time on those margins fell from **48.7 ms to 32.1 ms**.
+
+### Muon-neutrino recognition and cosmic-background rejection
+
+[Extension A3](../MainAnalysis_template.ipynb) trains new cross-entropy and focal-loss XGBoost models on all six categories using the same 16 reconstructed features and grouped split. It uses 396,874 training rows, 79,375 validation rows and 79,375 held-out rows. The held-out sample includes 33,454 category-21 muon-neutrino CC rows. A predicted category of 21 defines signal selection. The tables use unweighted row counts.
+
+| Metric | Cross-entropy | Focal Loss |
+| --- | ---: | ---: |
+| Signal recall | 90.53% (30,287/33,454) | 90.44% (30,256/33,454) |
+| Signal purity | 80.23% (30,287/37,749) | 80.57% (30,256/37,554) |
+| Category 4 cosmic mis-ID selected as signal | 21.12% (1,536/7,274) | 20.21% (1,470/7,274) |
+| Category 7 beam-off EXT selected as signal | 10.59% (2,049/19,348) | 10.16% (1,966/19,348) |
+| Validation-selected round | 2,045 | 4,621 |
+| Training time on `cuda:0` | 100 s | 786 s |
+
+Focal loss selected 164 fewer background rows and 31 fewer true signal rows under the default decision rule.
+
+### Selection efficiency by energy and oscillation closure
+
+[Extension A4](../MainAnalysis_template.ipynb) uses the existing A3 models. Within the original 0–2 GeV reconstructed-energy window, it replaces the fiducial and topology cuts with a threshold on the category-21 score. The two thresholds were fixed on the validation set to match the original cuts' 32.42% inclusive weighted signal efficiency. The approximate thresholds were 0.8457 for cross-entropy and 0.7961 for focal loss.
+
+| Held-out MC+EXT result | Original cuts | Cross-entropy | Focal Loss |
+| --- | ---: | ---: | ---: |
+| Weighted signal efficiency | 32.13% | 32.08% | 32.29% |
+| Weighted signal purity | 85.85% | 93.39% | 93.58% |
+| Residual background weight | 319.72 | 137.07 | 133.61 |
+| Signal efficiency below 0.4 GeV true energy | 27.68% | 3.21% | 10.09% |
+| Signal efficiency at 0.4–0.6 GeV true energy | 35.45% | 21.33% | 24.50% |
+
+The classifiers retain similar overall weighted signal and less than half the background weight, while retaining substantially less low-energy signal. The notebook compares selected reconstructed-energy spectra for real data and held-out MC+EXT scaled to full exposure by category. It also compares classifier-score distributions and reconstructed energy below the frozen threshold. The predicted signal share below the threshold was 42.62% for cross-entropy and 42.11% for focal loss, so that region contains substantial signal.
+
+All three selections recovered the deterministic injection of $\Delta m^2=1\,\mathrm{eV}^2$ and $\sin^2(2\theta)=0.5$ on held-out rows. With the supplied oscillated weights, the best fits were approximately (11.07 eV², 0.631) for the original cuts, (11.10 eV², 0.594) for cross-entropy, and (10.99 eV², 0.594) for focal loss. The supplied file shares the event records with MC+EXT and changes the weights. Its injection parameters are unspecified. This verifies the code on a known injection and shows how the supplied-weight fit changes with selection. Independent event-level validation and detector-modelling uncertainties remain open.
+
+The notebook stores the rendered results. The fitted models, split indices, frozen thresholds, scores, selection masks and result tables are saved locally under `data/a4_run/`; the notebook contains model-reload instructions.
 
 ---
 
 ## 3. Research extensions and remaining work
 
-The student identified three directions during Week 8 planning on 17 November 2026. Week 8 produced the exploratory tabular benchmark for Extension A. Event-level validation and the signal-selection study remain open, along with Extensions B and C.
+The student identified three directions during Week 8 planning on 17 November 2026. Week 8 produced the exploratory tabular benchmark for Extension A. Week 9 added a comparison at the default decision rule and at matched inclusive signal efficiency, plus energy-dependence and closure checks. Event-level validation and detector-modelling checks remain open, along with Extensions B and C.
 
 ### Extension A — Improved machine-learning models for event classification and selection
 
@@ -582,7 +630,7 @@ The student identified three directions during Week 8 planning on 17 November 20
 
 **Possible longer-term option — image CNN:** The supplied 2021 MicroBooNE MPID paper uses **512 × 512 LArTPC images** and predicts the presence of five particle species. Reproducing or adapting this approach would require a suitable image dataset, particle-level target definitions and substantially more effort. Its multi-label particle-content task is **not equivalent** to the current event-category classification task; therefore a CNN is not necessarily the most practical first improvement.
 
-**Week 8 outputs:** A Random Forest/boosted-tree comparison, confusion matrices and class-specific metrics on a grouped row-level split. **Remaining deliverables:** An event-level validation protocol, a signal-selection definition and purity–efficiency curves.
+**Week 8 outputs:** A Random Forest/boosted-tree comparison, confusion matrices and class-specific metrics on a grouped row-level split. **Week 9 outputs:** Signal recall, purity and per-background misidentification rates at the default predicted-class operating point, followed by a matched-efficiency comparison and the effect on the energy spectrum. **Remaining deliverables:** An event-level validation protocol, purity–efficiency curves and an assessment of detector-modelling uncertainties.
 
 ### Extension B — MicroBooNE detector physics, readout and event reconstruction
 
