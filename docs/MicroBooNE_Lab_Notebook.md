@@ -3,9 +3,9 @@
 **Experiment:** Study of Muon Neutrino Oscillations Using MicroBooNE Data  
 **Course:** Third-Year Physics Laboratory, University of Manchester  
 **Student's working repository:** [BouillieAnonymous/MicroBooNE_lab](https://github.com/BouillieAnonymous/MicroBooNE_lab)  
-**Record compiled:** 17 November 2026 (Week 8). **Last updated:** 28 November 2026 (Week 9).
+**Record compiled:** 17 November 2026 (Week 8). **Last updated:** 1 December 2026 (Week 10).
 
-**Coverage:** Weeks 1–9. Week 6 was Reading Week, with no laboratory session.
+**Coverage:** Weeks 1–10. Week 6 was Reading Week, with no laboratory session.
 
 **Format:** Retrospectively reconstructed laboratory notebook, based on handwritten notes, dated Git history, prior project conversations and the laboratory manual. **Revised on 17 November 2026** to correct the Week 5/6 chronology; **expanded on 17 November 2026** to include the full Exercise 1 handwritten derivation and three proposed future extensions.
 
@@ -609,6 +609,22 @@ All three selections recovered the deterministic injection of $\Delta m^2=1\,\ma
 The notebook stores the rendered results. The fitted models, split indices, frozen thresholds, scores, selection masks and result tables are saved locally under `data/a4_run/`; the notebook contains model-reload instructions.
 
 ---
+
+## Week 10 — Real-data oscillation scans after classifier selection
+
+**1 December 2026.** Extension A5 applies the Exercise 12 oscillation grid and fixed 15% bin uncertainty to the three frozen A4 selections. The prediction for each selection uses the same held-out MC+EXT split and its category exposure scales. Its observed spectrum uses the matching selection on real data.
+
+| Selection | Populated prediction bins | Minimum grid χ² | No-oscillation χ² |
+| --- | ---: | ---: | ---: |
+| Original cuts | 36 | 49.50 | 49.50 |
+| Cross-entropy | 34 | 294.49 | 294.49 |
+| Focal Loss | 35 | 61.37 | 61.37 |
+
+All minima occur at the grid's lower corner ($\Delta m^2=0.0001\,\mathrm{eV}^2$, amplitude 0.1), where the predicted spectrum is effectively the no-oscillation spectrum. Cross-entropy shows substantially greater data–prediction disagreement under this uncertainty model. The selections have different event samples and populated bins, so the raw χ² values serve as diagnostics. The heatmaps and summary table are saved in the analysis notebook.
+
+The continuous fit extended the amplitude range to [0, 1] and refined the resolved minima over $0\leq\Delta m^2\leq50\,\mathrm{eV}^2$. Original cuts gave (4.24099 eV², 0.01568), improving χ² by 0.12762 over no oscillation. Focal Loss gave (4.45298 eV², 0.02487), improving χ² by 0.33959. Cross-entropy preferred zero amplitude, where the mass splitting is unconstrained. Both nonzero amplitudes lie below the original heatmap's lower bound of 0.1.
+
+The controlled A5 comparison supersedes the selection-specific bin scans above. All three selections use the same 34 reconstructed-energy bins with positive predictions in every branch. Continuous minimum χ² values are 46.23 (original cuts), 294.49 (cross-entropy) and 44.44 (Focal Loss). Original cuts favour an amplitude of 0.016 at 4.30 eV², improving χ² by 0.13 over no oscillation. Both classifiers minimise at zero amplitude. At 1 eV², the approximate expected 95% contour crosses amplitudes 0.218, 0.192 and 0.189 respectively. This expected comparison uses no-oscillation pseudo-data and the same fixed 15% error prescription. It provides a sensitivity diagnostic with approximate contours.
 
 ## 3. Research extensions and remaining work
 
