@@ -8,6 +8,10 @@ data/
 **/*[Rr]isk*[Aa]ssessment*/
 **/*[Rr]isk*[Aa]ssessment*
 
+# Keep the lab report and its source files local.
+lab_report/
+MicroBooNE_Report.*
+
 # Python bytecode caches.
 __pycache__/
 *.py[cod]
