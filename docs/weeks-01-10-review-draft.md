@@ -2,9 +2,34 @@
 
 **Review draft** · University of Manchester Third-Year Physics Laboratory
 
+## Contents
+
+The week-by-week timeline records when each stage of the analysis began and links to the later revisions that extended it.
+
+| Section | Dates (2026) | What it covers |
+| --- | --- | --- |
+| [Week 1](#week-01) | 28 September–4 October | Project setup and the two-flavour transition and survival probabilities. |
+| [Week 2](#week-02) | 5–11 October | Weak interactions, MicroBooNE wire planes, event displays and reconstructed variables. |
+| [Week 3](#week-03) | 12–18 October | Data and simulation samples, exploratory distributions, Random Forest background classification and threshold scans. |
+| [Week 4](#week-04) | 19–25 October | Weighted selection cuts, signal purity and efficiency, selected energy spectra and the first survival-weighting check. |
+| [Week 5](#week-05) | 26 October–1 November | Closure on supplied oscillated data, the real-data fit, confidence contours and continuous minimisation. The [7 December revision](#week-05-december-revision) adds points below the original amplitude cut-off and includes zero disappearance. |
+| [Week 6](#week-06) | 2–8 November | Reading Week. |
+| [Week 7](#week-07) | 9–15 November | Updated oscillation contours and the $3+1$ conversion from disappearance to appearance. The [7 December revision](#week-07-december-revision) updates the plots and the LSND and MiniBooNE comparison using the expanded scan. |
+| [Week 8](#week-08) | 16–22 November | Four-background Random Forest and XGBoost benchmark, including cross-entropy and focal loss. |
+| [Week 9](#week-09) | 23–29 November | Focal-loss timing, six-category signal selection, matched-efficiency energy spectra and oscillation closure. |
+| [Week 10](#week-10) | 30 November–6 December | Shared-bin real-data fits, expected disappearance sensitivity and the LSND and MiniBooNE appearance comparison. |
+
+[Research Logic & Discussion Notes](#research-logic-and-discussion) brings the results across the ten weeks together.
+
+- **Physics:** [Motivation](#research-motivation), [$3+1$ hypothesis test](#research-hypothesis-test), [comparison with LSND and MiniBooNE](#research-experiment-comparison) and [why the fit barely improves](#research-fit-improvement).
+- **Simulation and selection:** [Monte Carlo accuracy](#research-monte-carlo), [why use machine learning](#research-why-machine-learning), [its effect on the oscillation results](#research-machine-learning-results) and [its limitations](#research-machine-learning-limitations).
+- **Where the analysis stands:** [Future work](#research-future-work), [overall research logic](#research-logic-map) and [final assessment](#research-final-assessment).
+
 The project studies muon-neutrino charged-current interactions and short-baseline disappearance with MicroBooNE data. The first half develops the detector interpretation, event cuts and oscillation fit. The second half tests whether machine-learning selections change the energy acceptance, real-data fit and expected sensitivity.
 
 Dates attached to Git commits identify when work was saved. The Week 1–2 division is approximate because the early handwritten pages are undated. The figures come from saved notebook outputs unless a caption identifies a theoretical illustration or a plot reconstructed from recorded results. [Analysis notebook](../MainAnalysis_template.ipynb) · [Handwritten notes](MicroBooNE_Handwritten_Notes_Ordered.pdf) · [Detailed original record](MicroBooNE_Lab_Notebook.md)
+
+<a name="week-01"></a>
 
 ## Week 1 — Project setup and two-flavour oscillations
 
@@ -95,6 +120,8 @@ The mixing angle $\theta$ sets the amplitude. The mass splitting $\Delta m^2$ se
 
 *Figure 1.1. Theoretical curves for three values of $\sin^2(2\theta)$, drawn from the derived probability for this draft.*
 
+<a name="week-02"></a>
+
 ## Week 2 — Detector, event displays and analysis variables
 
 **5–11 October 2026.** I reviewed how the liquid-argon time projection chamber records charge from secondary particles. A representative $\nu_\mu$ charged-current quasi-elastic interaction produces a muon and a proton. The three differently oriented wire planes provide complementary projections. Long, straight tracks can suggest a cosmic muon, while a candidate interaction vertex and associated tracks help characterise a neutrino event.
@@ -150,6 +177,8 @@ The fiducial sketch marks an inner region within the detector. A particle produc
 *Sketch H5 · Detector volume and inner fiducial region (p. 8).*
 
 I checked what the plots looked like after removing category 21, the most common category in the initial sample. In the topological-score versus reconstructed track-energy plot, category 21 was more concentrated on the high-score side than the other tracks. I also flagged **Bethe–Bloch** for follow-up.
+
+<a name="week-03"></a>
 
 ## Week 3 — Exploratory distributions, Random Forest and threshold scans
 
@@ -238,6 +267,8 @@ I retrained the diagnostic forest after an energy cut and scanned individual thr
 ![Independent threshold scans of purity and efficiency](week-01-08-figures/ex7-thresholds.png)
 
 *Figure 3.4. Post-energy-cut Random Forest feature importance and independent threshold scans from the 13 October snapshot.*
+
+<a name="week-04"></a>
 
 ## Week 4 — Weighted selection, energy spectrum and first oscillation check
 
@@ -340,6 +371,8 @@ $$
 
 *Workspace Exercise 10 preview of the reconstructed-energy comparison at the illustrative oscillation point.*
 
+<a name="week-05"></a>
+
 ## Week 5 — Closure sample, real data and confidence contours
 
 **26 October–1 November 2026.** I attended the Week 5 lab and worked through Exercises 11–12. The 27 October commit contains separate parameter grids for the supplied closure sample and real data, plus bounded minimisation code. [27 October commit](https://github.com/BouillieAnonymous/MicroBooNE_lab/commit/f62fff7)
@@ -374,6 +407,8 @@ For the closure scan the target $D_b$ is the binned yield of the supplied oscill
 
 *Figure 5.2. Saved 27 October real-data grid. The scan started at $A=0.1$, and the lowest sampled point was on that boundary.*
 
+<a name="week-05-december-revision"></a>
+
 #### 7 December revision — Extending the real-data amplitude grid
 
 I first applied the multi-start search to the original grid. It found five candidate minima. Start 2 led to $\chi^2=43.2993$ at $\Delta m^2=4.3963\,\mathrm{eV}^2$ and $A=0.0356$. The optimiser reached this point because it could search below the grid's lower bound of $A=0.1$.
@@ -405,9 +440,13 @@ A coarse grid can sample a narrow minimum off-centre, giving it a higher sampled
 
 In the later Week 10 fit, the best amplitude was found at each mass splitting to form a one-dimensional $\chi^2$ profile. Each resolved interior minimum was then refined between its immediate left and right grid neighbours. The fit compared those refinements with the best grid point and both endpoints. [Analysis notebook](../MainAnalysis_template.ipynb)
 
+<a name="week-06"></a>
+
 ## Week 6 — Reading Week
 
 **2–8 November 2026.** No laboratory session took place during Reading Week.
+
+<a name="week-07"></a>
 
 ## Week 7 — Updated oscillation plots and the 3+1 interpretation
 
@@ -560,6 +599,8 @@ The conversion preserves $\Delta m_{41}^2$ and the scan statistic at each mapped
 
 *Figure 7.2. Early Exercise 14 overlay saved on 11 November. The comparison depends on the fixed electron mixing, the scan domain and the nominal threshold. Week 10 repeats the comparison with the three frozen selections.*
 
+<a name="week-07-december-revision"></a>
+
 #### 7 December revision — Extending the Week 7 plots
 
 I repeated the Week 7 displays with the expanded Exercise 12 real-data grid. Both disappearance plots now show the calculated region from $A_{\mu\mu}=0$ to $0.1$. I kept the original nominal 90%, 95% and 99% joint contours. Figure 7.3 uses the lowest sampled grid point ($\chi^2=43.3225$) as the reference. Figure 7.4 uses the best continuous fit ($\chi^2=43.2993$) and shows the candidate minima. These are the same real-data fits recorded in the Week 5 revision, displayed using the Week 7 contour method.
@@ -579,6 +620,8 @@ I also applied the Exercise 14 small-mixing conversion to the expanded grid at t
 ![Exercise 14 revised appearance-plane overlay with LSND and MiniBooNE points](week-01-08-figures/week7-expanded-appearance-overlay.png)
 
 *Figure 7.5. Revised appearance-plane overlay. The dashed line marks the mapped lower edge of the original disappearance grid, and the diamond marks the mapped best fit.*
+
+<a name="week-08"></a>
 
 ## Week 8 — Four-background XGBoost benchmark
 
@@ -632,6 +675,8 @@ At $\gamma=0$, $K=1$ and the gradient reduces to the cross-entropy gradient. The
 ![Cross-entropy and focal-loss background confusion matrices](week-01-08-figures/a2-confusion.png)
 
 *Figure 8.3. Held-out comparison of the two XGBoost objectives for the four background categories.*
+
+<a name="week-09"></a>
 
 ## Week 9 — XGBoost timing, signal selection and closure
 
@@ -711,6 +756,8 @@ If the denominator vanishes, the prediction is independent of amplitude and zero
 
 The known-injection check tested the reweighting and fit on reused held-out rows. The supplied oscillated file also reweighted existing event records, and its input parameters were unspecified. The spread of those fits records selection dependence for that sample.
 
+<a name="week-10"></a>
+
 ## Week 10 — Real-data fits and oscillation sensitivity
 
 **30 November–6 December 2026.** The initial comparison was saved on 1 December. The shared-bin analysis and appearance comparison were saved on 5 December. [1 December commit](https://github.com/BouillieAnonymous/MicroBooNE_lab/commit/ff8ace9) · [5 December commit](https://github.com/BouillieAnonymous/MicroBooNE_lab/commit/0c2cb8a)
@@ -772,3 +819,335 @@ The function increases with $A_{95}$ over the physical range, preserving the ord
 ![Expected appearance-plane sensitivity under the no-oscillation hypothesis](week-09-10-figures/a6-expected.png)
 
 *Figure 10.5. Nominal expected 95% sensitivity in the appearance plane. At the same mass splitting, a smaller amplitude on the curve indicates sensitivity to weaker mixing under the fixed-$A_{ee}$ assumption and the A5 uncertainty model.*
+
+<a name="research-logic-and-discussion"></a>
+
+## MicroBooNE — Research Logic & Discussion Notes
+
+This section records our discussion in the order in which the research questions arose. Revisiting the analysis notebook clarified four points.
+
+- The test found no significant evidence for additional oscillations in the $3+1$ model. The model remains a hypothesis that the analysis can constrain.
+- The nominal 95% contour contained 95.74% of the supplied LSND points and 100% of the supplied MiniBooNE points within the scan range. This comparison assesses compatibility under the adopted assumptions.
+- Machine learning increased the signal purity. We deliberately matched the overall signal efficiency to that of the original cuts.
+- Machine learning left the qualitative result of the hypothesis test unchanged. The expected sensitivity improved in parts of the parameter space, which gives us a reason to examine the selection further.
+
+<a name="research-motivation"></a>
+
+### 1. Why this experiment?
+
+The standard three-flavour oscillation model struggles to explain the short-baseline anomalies reported by LSND and MiniBooNE. A $3+1$ oscillation model extends it with a fourth mass eigenstate and a sterile neutrino flavour.
+
+The laboratory analysis had four aims.
+
+- Test whether the MicroBooNE data support additional muon-neutrino disappearance.
+- Determine whether the $3+1$ hypothesis describes the observed data better than the hypothesis of no additional oscillations.
+- Constrain the possible oscillation parameters.
+- Compare our result with the regions reported by LSND and MiniBooNE.
+
+<a name="research-hypothesis-test"></a>
+
+### 2. Hypothesis testing — $3+1$ model
+
+We considered two hypotheses.
+
+- $H_0$ assumes no observable additional short-baseline oscillations.
+- $H_1$ allows the fourth mass eigenstate to participate in additional oscillations.
+
+The muon-neutrino survival probability is
+
+$$
+P_{\mu\mu}
+=1-\sin^2(2\theta_{\mu\mu})
+ \sin^2\left(\frac{1.27\,\Delta m^2_{41}L}{E}\right).
+$$
+
+We used this probability to reweight the simulated signal events, calculated the predicted reconstructed-energy spectrum, and compared it with the measured spectrum.
+
+#### Experimental results — Exercise 12
+
+| Quantity | Value |
+| --- | ---: |
+| $\chi^2$ under $H_0$ (no additional oscillations) | 43.9348 |
+| Minimum $\chi^2$ under $H_1$ (additional oscillations) | 43.2993 |
+| Best-fit $\Delta m^2_{41}$ | $4.3925\,\mathrm{eV}^2$ |
+| Best-fit $\sin^2(2\theta_{\mu\mu})$ | 0.03558 |
+
+$$
+\Delta\chi^2=\chi^2_{H_0}-\chi^2_{H_1,\min}=0.6355.
+$$
+
+Allowing two additional oscillation parameters produced only a small improvement. The data provide no significant evidence for additional muon-neutrino disappearance. The result leaves sterile-neutrino mixing possible within the parameter space compatible with the data.
+
+<a name="research-experiment-comparison"></a>
+
+### 3. Comparison with other experiments
+
+The $\chi^2$ scan lets us assess which oscillation parameter combinations are compatible with the data even when the fit gives little support to an additional signal.
+
+#### What is a confidence level?
+
+CL stands for **confidence level**. In a frequentist construction with 95% coverage, approximately 95% of the regions constructed in repeated experiments under the same conditions would contain the true parameter values. The parameter values are held fixed in this interpretation, while the region changes from one repetition to another. A point inside the observed contour is compatible with the data under the adopted test.
+
+The laboratory script uses the following asymptotic thresholds for a two-parameter fit.
+
+| Confidence level | $\Delta\chi^2$ threshold |
+| --- | ---: |
+| 90% CL | 4.605 |
+| 95% CL | 5.991 |
+| 99% CL | 9.210 |
+
+Zero amplitude lies at the boundary of the parameter space, where the mass-squared splitting becomes unidentifiable. We therefore describe these confidence levels as **nominal** because the coverage of this construction has yet to be calibrated.
+
+#### Comparison results — Exercise 14
+
+The expanded scan for the original cuts gave the following fractions inside the nominal 95% contour.
+
+| Supplied appearance data | Points inside the contour / points in the scan range | Fraction |
+| --- | ---: | ---: |
+| LSND | 1,325 / 1,384 | 95.74% |
+| MiniBooNE | 382 / 382 | 100.00% |
+
+The $3+1$ conversion from muon-neutrino disappearance to the appearance plane uses a fixed electron-neutrino disappearance amplitude,
+
+$$
+A_{ee}=0.24.
+$$
+
+The comparison rests on the overlap across the contour, even when the individual best-fit points differ. Most of the supplied LSND points and all of the supplied MiniBooNE points in the scan range remain compatible with our result under the adopted assumptions. The percentages describe the supplied point sets. Limited sensitivity can leave broad regions compatible with the data, so this overlap alone provides no independent confirmation of either appearance result.
+
+<a name="research-fit-improvement"></a>
+
+### 4. Why does the oscillation model improve the fit so little?
+
+In several reconstructed-energy bins, we observed more events than the unoscillated prediction,
+
+$$
+N_i^{\mathrm{data}}>N_i^{\mathrm{MC}}.
+$$
+
+The disappearance model obeys
+
+$$
+0\leq P_{\mu\mu}\leq1.
+$$
+
+Reweighting the muon-neutrino component can only reduce its predicted yield. This mechanism therefore cannot account for those positive data–MC residuals. The residuals leave several lines of investigation open.
+
+```mermaid
+flowchart TD
+    A["Data–MC discrepancy"] --> B["Is the physics model sufficient?"]
+    A --> C["How accurate is the Monte Carlo prediction?"]
+    A --> H["Statistical fluctuations"]
+    B --> D["Experimental design and sensitivity"]
+    B --> E["Other physics mechanisms"]
+    C --> F["Event selection and backgrounds"]
+    C --> G["Simulation systematics"]
+    classDef future fill:#fff0e4,stroke:#ad6536,color:#3e2517
+    classDef studied fill:#e8f2fb,stroke:#4478a1,color:#18374f
+    class D,E,G future
+    class F studied
+```
+
+#### Branch A — Physical model and experimental limitations
+
+Several possibilities remain open.
+
+1. The additional muon-neutrino disappearance signal may be absent.
+2. An additional oscillation may occur with an amplitude below the experimental sensitivity.
+3. The current baseline and energy range may give limited sensitivity to some oscillation parameters.
+4. The disappearance model may omit the physics responsible for the data–MC residuals.
+5. Other physical mechanisms may contribute.
+
+We also considered whether electron neutrinos could oscillate into muon neutrinos,
+
+$$
+\nu_e\rightarrow\nu_\mu.
+$$
+
+Unitarity of the mixing matrix in the short-baseline $3+1$ model implies
+
+$$
+P_{e\mu}\leq1-P_{\mu\mu}.
+$$
+
+The Booster Neutrino Beam (BNB) is predominantly muon neutrinos. The small initial electron-neutrino component and the probability bound limit how much this appearance mechanism could contribute to a muon-neutrino excess.
+
+Alternative physics mechanisms and experimental configurations remain open for future study.
+
+<a name="research-monte-carlo"></a>
+
+### 5. Branch B — Is Monte Carlo accurate?
+
+The predicted number of selected events in a reconstructed-energy bin can be written schematically as
+
+$$
+N_i^{\mathrm{pred}}
+=N_T\int\Phi(E)P(E)\sigma(E)R_i(E)\,\mathrm{d}E+B_i.
+$$
+
+Several inputs could contribute to differences between data and prediction.
+
+| Potential source | What could be mismodelled |
+| --- | --- |
+| Neutrino flux $\Phi(E)$ | The total beam flux or its energy spectrum |
+| Interaction cross section $\sigma(E)$ | The rate of neutrino interactions |
+| Detector response $R_i(E)$ | Detection efficiency, energy reconstruction or event selection |
+| Background $B_i$ | Background yields or the distributions of selection variables |
+| Normalisation | Exposure, effective target mass or event-weight scaling |
+| Uncertainty model | The fixed 15% bin uncertainty gives a simplified description of systematic effects and their correlations |
+
+#### Can imperfect cuts explain the discrepancy?
+
+The same cuts can retain background in both real data and simulation. An accurate prediction should reproduce the distributions of the retained signal and background within statistical uncertainty. If background features differ between the two samples, the same cuts can retain different fractions. This motivates checking whether simulated background distributions and selection efficiencies describe the data.
+
+<a name="research-why-machine-learning"></a>
+
+### 6. Why machine learning?
+
+We used machine learning to investigate four related objectives.
+
+- Increase signal purity.
+- Reduce background contamination.
+- Retain a comparable signal yield while making a physical effect easier to distinguish.
+- Test whether improved classification translates into greater oscillation sensitivity.
+
+Background events add statistical fluctuations even when they are modelled accurately. In a simple counting experiment, a signal change $\Delta S$ has an approximate statistical significance
+
+$$
+Z\approx\frac{\Delta S}{\sqrt{S+B}},
+$$
+
+where $S$ and $B$ are the selected signal and background yields. Reducing $B$ while holding $S$ fixed makes a change of the same size easier to distinguish. This is the statistical motivation for testing the classifiers.
+
+#### A4 — Classification performance
+
+![Signal purity, overall signal efficiency and low-energy signal efficiency for the original cuts, cross-entropy and focal loss](week-09-10-figures/a4-classification-performance.png)
+
+*Performance on held-out MC+EXT. Low-energy efficiency refers to true neutrino energies below $0.4\,\mathrm{GeV}$.*
+
+| Performance measure | Result |
+| --- | --- |
+| Weighted signal purity | Increased from 85.9% to 93.4% with cross-entropy and 93.6% with focal loss |
+| Overall weighted signal efficiency | Stayed close to 32% for all three selections |
+| Low-energy signal efficiency | Fell from 27.7% to 3.2% with cross-entropy and 10.1% with focal loss |
+| Classification accuracy on real data | Remains to be validated independently |
+
+The classifiers changed the energy dependence of the signal acceptance. Losing low-energy events can remove information relevant to the oscillation fit.
+
+<a name="research-machine-learning-results"></a>
+
+### 7. Does machine learning improve the physics results?
+
+#### A5 — Oscillation fitting
+
+We applied the same oscillation-analysis procedure to the spectra obtained from both the original cuts and the machine-learning selections.
+
+```mermaid
+flowchart TD
+    A["Monte Carlo and real data"] --> B["Original cuts"]
+    A --> C["Machine-learning event selection"]
+    B --> D["Reconstructed-energy spectrum"]
+    C --> E["Reconstructed-energy spectrum"]
+    D --> F["Same oscillation analysis"]
+    E --> F
+    F --> G["Compare the physics results"]
+```
+
+| Selection | Minimum $\chi^2$ | Improvement over $H_0$ |
+| --- | ---: | ---: |
+| Original cuts | 46.2325 | 0.1294 |
+| Cross-entropy | 294.4866 | 0 |
+| Focal loss | 44.4437 | 0 |
+
+A5 used common reconstructed-energy bins and a held-out MC+EXT prediction. Exercise 12 was a separate fit using the full sample.
+
+- The classifiers increased signal purity on held-out MC+EXT.
+- The qualitative conclusion about additional oscillations was the same for all three selections.
+- Cross-entropy gave substantially poorer agreement between data and prediction.
+- Focal loss gave an overall fit quality close to that of the original cuts.
+- Both machine-learning selections reached their minimum $\chi^2$ at zero disappearance amplitude.
+
+The no-oscillation Asimov pseudo-data gave lower expected amplitude thresholds at some mass-squared splittings.
+
+| $\Delta m^2_{41}$ | Original cuts | Cross-entropy | Focal loss |
+| --- | ---: | ---: | ---: |
+| $1\,\mathrm{eV}^2$ | 0.218 | 0.192 | 0.189 |
+| $10\,\mathrm{eV}^2$ | 0.145 | 0.134 | 0.134 |
+
+These thresholds give the expected constraints on the disappearance amplitude at nominal 95% CL. A lower threshold indicates sensitivity to weaker mixing under the assumptions used to construct the pseudo-data. The real-data fits show why gains in classification and gains in physics sensitivity require separate checks.
+
+<a name="research-machine-learning-limitations"></a>
+
+### 8. The fundamental limitation of machine learning
+
+We trained and evaluated both classifiers on MC+EXT. If important feature distributions differ between the simulated and real samples, the classifiers can learn patterns that carry those biases into the analysis. This is **simulation-to-data domain shift**.
+
+Machine learning uses the information already present in the training samples. Independent checks on data are needed to establish whether the classifier transfers to real events.
+
+- The classifiers can improve separation of signal and background.
+- Biases in the physical model used to generate the training sample can carry through to the selected sample.
+- A gain in simulated purity leaves the reliability of the real-data inference to be established.
+- Final oscillation sensitivity should guide the choice of classifier and operating point, alongside classification metrics.
+
+<a name="research-future-work"></a>
+
+### 9. Future work
+
+| Research direction | Current status |
+| --- | --- |
+| Test for additional muon-neutrino disappearance | Completed |
+| Compare with LSND and MiniBooNE | Completed |
+| Improve classification performance on MC+EXT | Completed |
+| Compare oscillation sensitivity for machine learning and the original cuts | Preliminary comparison completed |
+| Validate how the classifiers generalise to real data | Pending |
+| Investigate the sources of Monte Carlo systematic uncertainties | Open |
+| Use a full covariance matrix and account for nuisance parameters | Open |
+| Investigate other physics models | Open |
+| Study alternative experimental configurations and baselines | Open |
+| Optimise machine-learning selection directly for oscillation sensitivity | Open |
+
+<a name="research-logic-map"></a>
+
+### Overall research logic
+
+```mermaid
+flowchart TD
+    A["Why this experiment?"] --> B["Test the short-baseline 3+1 model"]
+    B --> C["Compare H₀ and H₁"]
+    C --> D["Exercise 12: Δχ² ≈ 0.636"]
+    D --> E["No significant evidence for additional disappearance"]
+    E --> F["Compare with LSND and MiniBooNE"]
+    E --> G["Why did the fit improve so little?"]
+    F --> H["Broad compatibility"]
+    G --> I["Physics model and experimental setup"]
+    G --> J["Monte Carlo modelling"]
+    G --> K["Statistical fluctuations"]
+    I --> L["Investigate alternative models and configurations"]
+    J --> M["Improve event selection"]
+    J --> N["Investigate systematic uncertainties"]
+    M --> O["Machine learning"]
+    O --> P["Higher purity on held-out MC+EXT"]
+    P --> Q["Repeat the oscillation analysis"]
+    Q --> R["Same qualitative conclusion on real data"]
+    Q --> S["Modest gains in expected sensitivity"]
+    R --> T["Investigate domain shift and energy-dependent efficiency"]
+    S --> T
+    classDef result fill:#e8f2fb,stroke:#4478a1,color:#18374f
+    classDef outcome fill:#e7f5ea,stroke:#4c8459,color:#24452c
+    classDef future fill:#fff0e4,stroke:#ad6536,color:#3e2517
+    class D,E result
+    class H,P,R,S outcome
+    class L,N,T future
+```
+
+*Blue marks the core experimental result. Green marks findings from the comparison and the selection study. Orange marks open research directions.*
+
+<a name="research-final-assessment"></a>
+
+### Final assessment
+
+**Physics question.** Why do the current data give little support to additional muon-neutrino disappearance? How much of the result is set by the experiment's sensitivity, and what role might the Monte Carlo modelling play?
+
+**Methodological question.** Why did the gain in classification performance fail to produce a comparable improvement in the real-data physics inference?
+
+These questions connect the sterile-neutrino test to the purpose of the machine-learning extension. We completed an initial hypothesis test and compared the three selections. Identifying the origin of the data–MC residuals would help establish how far the physics inference can be improved. [Saved results for Exercises 12–14 and Extensions A4–A6](../MainAnalysis_template.ipynb)
