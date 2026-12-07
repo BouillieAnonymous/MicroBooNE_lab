@@ -406,11 +406,32 @@ $$
 
 The **closure target** is `oscillated_data.pkl`; the **physics comparison target** is real MicroBooNE beam data. These must remain distinct analyses. Oscillation reweighting is applied to the appropriate $\nu_\mu$ CC signal component using true neutrino energy, while background categories remain present in the prediction but are not given the signal disappearance weight.
 
+### Exercise 11 — Closure scan and candidate minima
+
+![Exercise 11 closure scan with the minimum on the scanned grid](week-01-08-figures/ex11-closure.png)
+
+*Closure scan. The colour shows the $\chi^2$ for each trial parameter pair against the supplied oscillated sample. The star marks the lowest sampled point, and the lines show the nominal 1σ, 2σ and 3σ contours.*
+
+![Exercise 11 closure diagnostic showing the candidate grid minima](presentation-and-script-figures/script-closure-minima.png)
+
+*Candidate grid minima. The gold star marks the lowest point on this diagnostic scan. The red circles mark other candidate local minima used to select starting points for the continuous fit. The dated scan above and this diagnostic have different grid minima and colour scales.*
+
 ### Investigation of multiple local minima
 
 An important part of the Week 5 investigation was **not obvious from the commit title alone**. As the student explained in the **28 October** conversation, the idea came from a **discussion with friends**: choosing different parameter ranges exposed multiple separated 1σ/2σ confidence regions. That suggested investigating **multiple local minima**, rather than trusting one contour window or one optimiser starting point.
 
 The subsequent work explored minima in different regions of parameter space. Scientifically, disconnected low-χ² regions may arise from the periodic oscillation phase and limited energy/baseline information, but the existence and locations of the particular regions in this analysis still depend on the saved data, binning, error model and scan bounds. This record **does not invent** the number of minima or their coordinates.
+
+### Grid search and continuous minimisation
+
+The grid scan evaluates $\chi^2$ at fixed pairs of mass-squared splitting $\Delta m^2$ and disappearance amplitude $A=\sin^2(2\theta)$. Continuous minimisation evaluates the same weighted MC+EXT prediction at parameter values between the grid points. The searches use the scanned mass-splitting range and allow $0\le A\le1$.
+
+- **Single starting point for the beam-on fit.** Find the lowest $\chi^2$ on the real-data grid with `argmin`. Start `L-BFGS-B` at that parameter pair and vary both parameters continuously to refine the fit to `data_flattened.pkl`.
+- **Multiple starting points for the closure fit.** Compare each point with its neighbours in a $3\times3$ grid window. A point with $\chi^2$ no higher than its neighbours is a candidate local minimum. Sort the candidates by their grid $\chi^2$, run `L-BFGS-B` independently from up to ten of the lowest candidates, and keep the converged fit with the lowest $\chi^2$ against the spectrum from `oscillated_data.pkl`.
+
+A coarse grid can sample a narrow minimum off-centre, giving it a higher sampled $\chi^2$ than a broader minimum. Refining several candidates reduces dependence on the initial grid point. The best fit is the lowest value found from those starts, and a result on a parameter boundary needs separate interpretation.
+
+In the later Week 10 fit, the best amplitude was found at each mass splitting to form a one-dimensional $\chi^2$ profile. Each resolved interior minimum was then refined between its immediate left and right grid neighbours. The fit compared those refinements with the best grid point and both endpoints. [Analysis notebook](../MainAnalysis_template.ipynb)
 
 ### Interpretation and validation limitations
 
